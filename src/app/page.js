@@ -29,6 +29,10 @@ export default function PatientsPage() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [showProcessModal, setShowProcessModal] = useState(false);
 
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [patientToDelete, setPatientToDelete] = useState(null);
+
+
   const [processPatientId, setProcessPatientId] = useState(null);
   const [weight, setWeight] = useState("70");
   const [height, setHeight] = useState("175");
@@ -166,7 +170,6 @@ export default function PatientsPage() {
 
   return (
     <Container maxWidth="xl" sx={{ position: 'relative', pb: 10, pt: 5  }}>
-      {/* Search Bar */}
       <Box sx={{ display: 'flex', mb: 2 }}>
         <TextField
           fullWidth
@@ -179,7 +182,6 @@ export default function PatientsPage() {
         />
       </Box>
 
-      {/* Patients Table */}
       <TableContainer component={Paper}>
         <Table sx={{ minWidth: 900 }}>
           <TableHead>
@@ -203,7 +205,14 @@ export default function PatientsPage() {
                     </IconButton>
                   </Tooltip>
                   <Tooltip title="Delete Patient">
-                    <IconButton color="error" onClick={(e) => { e.stopPropagation(); deletePatient(p.id); }}>
+                    <IconButton 
+                      color="error" 
+                      onClick={(e) => { 
+                        e.stopPropagation(); 
+                        setPatientToDelete(p); 
+                        setShowDeleteModal(true); 
+                      }}
+                    >
                       <DeleteIcon />
                     </IconButton>
                   </Tooltip>
@@ -214,7 +223,6 @@ export default function PatientsPage() {
         </Table>
       </TableContainer>
 
-      {/* Floating Add Button */}
       <Fab color="primary" aria-label="add"
         onClick={() => setShowCreateModal(true)}
         sx={{ position: 'fixed', bottom: 30, right: 30 }}
@@ -222,7 +230,6 @@ export default function PatientsPage() {
         <AddIcon />
       </Fab>
 
-      {/* Add Patient Modal */}
       <Dialog open={showCreateModal} onClose={() => setShowCreateModal(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Add New Patient</DialogTitle>
         <DialogContent>
@@ -362,6 +369,34 @@ export default function PatientsPage() {
           </Button>
         </DialogActions>
       </Dialog>
+      <Dialog
+        open={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Are you sure you want to delete{" "}
+            <strong>{patientToDelete?.first_name} {patientToDelete?.last_name}</strong>?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setShowDeleteModal(false)}>Cancel</Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={() => {
+              deletePatient(patientToDelete.id);
+              setShowDeleteModal(false);
+            }}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
     </Container>
   );
 }
